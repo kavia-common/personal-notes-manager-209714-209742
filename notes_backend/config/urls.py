@@ -1,18 +1,10 @@
 """
 URL configuration for config project.
 
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+Provides:
+- /api/health/ for a simple health check
+- /api/notes/ and /api/notes/{id}/ for CRUD operations on notes
+- /docs and /redoc for interactive API documentation
 """
 from django.contrib import admin
 from django.urls import path, include, re_path
@@ -26,11 +18,16 @@ urlpatterns = [
     path('api/', include('api.urls')),
 ]
 
+openapi_tags = [
+    {"name": "Notes", "description": "Operations related to personal notes."},
+    {"name": "health", "description": "Health check endpoint."},
+]
+
 schema_view = get_schema_view(
    openapi.Info(
-      title="My API",
+      title="Personal Notes API",
       default_version='v1',
-      description="Test description",
+      description="REST API for managing personal notes.",
    ),
    public=True,
    permission_classes=(permissions.AllowAny,),
@@ -51,9 +48,9 @@ def dynamic_schema_view(request, *args, **kwargs):
     url = get_full_url(request)
     view = get_schema_view(
         openapi.Info(
-            title="My API",
+            title="Personal Notes API",
             default_version='v1',
-            description="API Docs",
+            description="Interactive Swagger UI for the Personal Notes API.",
         ),
         public=True,
         url=url,
